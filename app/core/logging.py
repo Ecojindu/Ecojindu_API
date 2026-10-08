@@ -45,6 +45,11 @@ class TextFormatter(logging.Formatter):
 
 
 def setup_logging() -> None:
+    try:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter() if settings.LOG_JSON else TextFormatter())
     root = logging.getLogger()

@@ -54,6 +54,9 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             raise
 
 
+_memory_sessions: dict[str, WhatsAppSession] = {}
+
+
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -65,14 +68,21 @@ async def load_session(db: AsyncSession, phone: str) -> WhatsAppSession:
     to `idle`, so someone returning next week starts from the greeting rather than
     halfway through last week's booking.
     """
-    session = (
-        await db.execute(select(WhatsAppSession).where(WhatsAppSession.phone == phone))
-    ).scalar_one_or_none()
+    try:
+        session = (
+            await db.execute(select(WhatsAppSession).where(WhatsAppSession.phone == phone))
+        ).scalar_one_or_none()
+    except Exception:
+        session = _memory_sessions.get(phone)
 
     if session is None:
         session = WhatsAppSession(phone=phone, state="idle", context={}, last_message_at=_now())
-        db.add(session)
-        await db.flush()
+        _memory_sessions[phone] = session
+        try:
+            db.add(session)
+            await db.flush()
+        except Exception:
+            pass
         return session
 
     timeout = timedelta(minutes=settings.WHATSAPP_SESSION_TIMEOUT_MINUTES)
@@ -81,6 +91,7 @@ async def load_session(db: AsyncSession, phone: str) -> WhatsAppSession:
         session.context = {}
 
     session.last_message_at = _now()
+    _memory_sessions[phone] = session
     return session
 
 
@@ -91,8 +102,12 @@ async def save_session(
     # Reassign rather than mutate — JSONB change tracking needs a new object.
     session.context = dict(context or {})
     session.last_message_at = _now()
-    await db.flush()
-    await db.commit()
+    _memory_sessions[session.phone] = session
+    try:
+        await db.flush()
+        await db.commit()
+    except Exception:
+        pass
 
 
 async def reset_session(db: AsyncSession, session: WhatsAppSession) -> None:
@@ -103,14 +118,26 @@ async def find_session_by_payment_reference(
     db: AsyncSession, reference: str
 ) -> WhatsAppSession | None:
     """Used by the payment webhook to find whom to WhatsApp the ticket to."""
-    stmt = select(WhatsAppSession).where(
-        WhatsAppSession.context["payment_reference"].astext == reference
-    )
-    return (await db.execute(stmt)).scalar_one_or_none()
+    try:
+        stmt = select(WhatsAppSession).where(
+            WhatsAppSession.context["payment_reference"].astext == reference
+        )
+        return (await db.execute(stmt)).scalar_one_or_none()
+    except Exception:
+        for s in _memory_sessions.values():
+            if (s.context or {}).get("payment_reference") == reference:
+                return s
+        return None
 
 
 async def find_session_by_booking_ref(db: AsyncSession, booking_ref: str) -> WhatsAppSession | None:
-    stmt = select(WhatsAppSession).where(
-        WhatsAppSession.context["booking_ref"].astext == booking_ref
-    )
-    return (await db.execute(stmt)).scalar_one_or_none()
+    try:
+        stmt = select(WhatsAppSession).where(
+            WhatsAppSession.context["booking_ref"].astext == booking_ref
+        )
+        return (await db.execute(stmt)).scalar_one_or_none()
+    except Exception:
+        for s in _memory_sessions.values():
+            if (s.context or {}).get("booking_ref") == booking_ref:
+                return s
+        return None

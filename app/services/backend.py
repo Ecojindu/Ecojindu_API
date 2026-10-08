@@ -40,7 +40,8 @@ class BackendClient:
     ) -> Any:
         url = f"{self.base_url}{path}"
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            transport = httpx.AsyncHTTPTransport(retries=2)
+            async with httpx.AsyncClient(transport=transport, timeout=self.timeout) as client:
                 response = await client.request(
                     method, url, json=json, params=params, headers=self._headers
                 )
