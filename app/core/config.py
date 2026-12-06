@@ -51,7 +51,7 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = "http://localhost:3000,http://localhost:3001"
 
-    COMPANY_NAME: str = "Ecojindu Shuttle"
+    COMPANY_NAME: str = "e-Shuttle"
     COMPANY_EMAIL: str = "jinduinc@gmail.com"
     COMPANY_PHONE: str = "+2348154471570"
     WEB_BASE_URL: str = "http://localhost:3000"

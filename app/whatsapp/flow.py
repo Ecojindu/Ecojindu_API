@@ -70,13 +70,13 @@ def _today() -> date:
 # ── Copy ─────────────────────────────────────────────────────
 
 GREETING = (
-    "🌿 *Ecojindu Shuttle*\n"
+    "🌿 *e-Shuttle*\n"
     "_Bridging Cities, Powering Green Mobility_\n\n"
     "Welcome! I can book you a seat on our zero-emission airport shuttle."
 )
 
 HELP_TEXT = (
-    "🌿 *Ecojindu Shuttle — Help*\n\n"
+    "🌿 *e-Shuttle — Help*\n\n"
     "*What I can do*\n"
     "• Book a seat on any scheduled departure\n"
     "• Check an existing booking\n"
