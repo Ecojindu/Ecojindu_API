@@ -391,7 +391,7 @@ async def subscription_lookup(
             can_book_now=False,
             message=(
                 "That number has no active subscription. Quote the normal fare, or offer "
-                f"our plans: Tier 1 at ₦200,000 for 12 rides over 3 months, or Tier 2 at "
+                f"our plans: Eshuttle Midi — Tier 1 at ₦250,000 for 11 rides (10+1) over 3 months, or Eshuttle Maxi — Tier 2 at "
                 f"₦1,000,000 for 50 rides over a year — {settings.WEB_BASE_URL}/subscriptions"
             ),
         )

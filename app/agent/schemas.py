@@ -21,7 +21,7 @@ class RouteOut(BaseModel):
     distance_km: float
     duration_mins: int
     base_fare_kobo: int = Field(description="Fare per seat, in kobo", examples=[1_500_000])
-    base_fare_naira: float = Field(examples=[15000.0])
+    base_fare_naira: float = Field(examples=[25000.0])
     pickup_points: list[str] = Field(description="Stops where a passenger may board")
 
 
